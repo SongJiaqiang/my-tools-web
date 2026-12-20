@@ -29,7 +29,7 @@ export function TopBar() {
       <button
         type="button"
         onClick={() => setSearchOpen(true)}
-        className="flex-1 max-w-2xl mx-auto flex items-center gap-2.5 h-9 px-3.5 rounded-md border border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[#1ea54c]/70 text-sm text-[var(--text-secondary)] transition-colors cursor-pointer"
+        className="flex-1 max-w-2xl mx-auto flex items-center gap-2.5 h-9 px-3.5 rounded-md border border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[var(--accent)]/70 text-sm text-[var(--text-secondary)] transition-colors cursor-pointer"
       >
         <Search className="w-4 h-4 shrink-0" />
         <span className="truncate">

@@ -23,7 +23,7 @@ export function ToolPage() {
         </p>
         <Link
           to="/"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[#1ea54c] text-white text-sm font-medium hover:bg-[#178f3f]"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-medium hover:bg-[var(--accent-hover)]"
         >
           <ArrowLeft className="w-4 h-4" />
           {locale === 'zh' ? '返回首页' : 'Back to Home'}
@@ -48,8 +48,8 @@ export function ToolPage() {
             onClick={() => toggleFavorite(tool.id)}
             className={`p-2 rounded-full transition-colors cursor-pointer ${
               fav
-                ? 'text-rose-500 bg-rose-500/10'
-                : 'text-[var(--text-secondary)] hover:text-rose-500 hover:bg-[var(--bg-surface)]'
+                ? 'text-[var(--rose)] bg-[#d68088]/15'
+                : 'text-[var(--text-secondary)] hover:text-[var(--rose)] hover:bg-[var(--bg-surface)]'
             }`}
             title={
               fav

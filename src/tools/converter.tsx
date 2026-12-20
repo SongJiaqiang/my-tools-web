@@ -394,7 +394,7 @@ export function Base64FileConverterTool() {
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
       <ToolCard title={locale === 'zh' ? '文件 → Base64' : 'File to Base64'}>
         <div className="space-y-4">
-          <label className="flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-[var(--border-color)] hover:border-[#1ea54c] p-6 cursor-pointer transition-colors bg-[var(--bg-subtle)]">
+          <label className="flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-[var(--border-color)] hover:border-[var(--accent)] p-6 cursor-pointer transition-colors bg-[var(--bg-subtle)]">
             <Upload className="w-6 h-6 text-[var(--text-secondary)]" />
             <span className="text-sm text-[var(--text-secondary)]">
               {fileName || (locale === 'zh' ? '点击选择或拖入文件' : 'Click to choose a file')}
@@ -499,7 +499,7 @@ function rgbToCmyk(r: number, g: number, b: number): [number, number, number, nu
 
 export function ColorConverterTool() {
   const { locale } = useApp();
-  const [hex, setHex] = useState('#1ea54c');
+  const [hex, setHex] = useState('#80d8d0');
 
   const rgb = useMemo(() => hexToRgb(hex) || [30, 165, 76], [hex]);
   const [r, g, b] = rgb;
@@ -881,7 +881,7 @@ export function MarkdownToHtmlTool() {
                 type="button"
                 onClick={() => setTab('html')}
                 className={`px-2.5 py-0.5 rounded text-xs font-medium cursor-pointer ${
-                  tab === 'html' ? 'bg-[#1ea54c] text-white' : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
+                  tab === 'html' ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
                 }`}
               >
                 HTML
@@ -890,7 +890,7 @@ export function MarkdownToHtmlTool() {
                 type="button"
                 onClick={() => setTab('preview')}
                 className={`px-2.5 py-0.5 rounded text-xs font-medium cursor-pointer ${
-                  tab === 'preview' ? 'bg-[#1ea54c] text-white' : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
+                  tab === 'preview' ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
                 }`}
               >
                 {locale === 'zh' ? '渲染预览' : 'Preview'}

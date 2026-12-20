@@ -245,7 +245,7 @@ export function EtaCalculatorTool() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-subtle)] p-4 text-center">
           <div className="text-xs text-[var(--text-secondary)]">{locale === 'zh' ? '预计总耗时' : 'Total duration'}</div>
-          <div className="mt-1 text-2xl font-bold font-mono text-[#1ea54c]">{durationText}</div>
+          <div className="mt-1 text-2xl font-bold font-mono text-[var(--accent)]">{durationText}</div>
         </div>
         <div className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-subtle)] p-4 text-center">
           <div className="text-xs text-[var(--text-secondary)]">{locale === 'zh' ? '预计完成时间' : 'It will end at'}</div>

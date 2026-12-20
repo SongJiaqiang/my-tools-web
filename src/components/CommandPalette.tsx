@@ -126,7 +126,7 @@ export function CommandPalette() {
                   <div
                     className={`p-2 rounded-md shrink-0 ${
                       selected
-                        ? 'bg-[#1ea54c] text-white'
+                        ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
                         : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
                     }`}
                   >

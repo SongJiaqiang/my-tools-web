@@ -224,7 +224,7 @@ export function ChmodCalculatorTool() {
                       type="checkbox"
                       checked={perms[g.key][b.key]}
                       onChange={() => toggle(g.key, b.key)}
-                      className="h-4 w-4 accent-[#1ea54c] cursor-pointer"
+                      className="h-4 w-4 accent-[var(--accent)] cursor-pointer"
                     />
                   </td>
                 ))}
@@ -235,7 +235,7 @@ export function ChmodCalculatorTool() {
       </div>
 
       <div className="text-center py-3 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-color)]">
-        <div className="text-4xl font-bold font-mono text-[#1ea54c] tracking-widest">{octal}</div>
+        <div className="text-4xl font-bold font-mono text-[var(--accent)] tracking-widest">{octal}</div>
         <div className="mt-1 text-lg font-mono text-[var(--text-secondary)]">{symbolic}</div>
       </div>
 
@@ -290,7 +290,7 @@ export function CrontabGeneratorTool() {
         <ErrorBanner message={error} />
       ) : (
         <div className="rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-color)] p-5 text-center">
-          <div className="text-lg font-medium text-[#1ea54c]">{description}</div>
+          <div className="text-lg font-medium text-[var(--accent)]">{description}</div>
         </div>
       )}
 
@@ -307,9 +307,9 @@ export function CrontabGeneratorTool() {
               key={p.expr}
               type="button"
               onClick={() => setExpr(p.expr)}
-              className="flex items-center justify-between px-3 py-2 rounded-md border border-[var(--border-color)] bg-[var(--bg-subtle)] hover:border-[#1ea54c] text-xs transition-colors cursor-pointer"
+              className="flex items-center justify-between px-3 py-2 rounded-md border border-[var(--border-color)] bg-[var(--bg-subtle)] hover:border-[var(--accent)] text-xs transition-colors cursor-pointer"
             >
-              <span className="font-mono font-semibold text-[#1ea54c]">{p.expr}</span>
+              <span className="font-mono font-semibold text-[var(--accent)]">{p.expr}</span>
               <span className="text-[var(--text-secondary)]">{locale === 'zh' ? p.zh : p.en}</span>
             </button>
           ))}
@@ -551,7 +551,7 @@ export function RandomPortGeneratorTool() {
 
   return (
     <ToolCard className="text-center py-8 space-y-5">
-      <div className="text-5xl font-bold font-mono text-[#1ea54c] tracking-wider">{port}</div>
+      <div className="text-5xl font-bold font-mono text-[var(--accent)] tracking-wider">{port}</div>
       <div className="flex justify-center gap-3">
         <CopyButton value={String(port)} label={locale === 'zh' ? '复制端口' : 'Copy'} variant="primary" size="md" />
         <ActionButton variant="secondary" onClick={refresh}>
@@ -622,7 +622,7 @@ export function RegexTesterTool() {
             {matches.map((m, idx) => (
               <div key={idx} className="px-3.5 py-2.5 bg-[var(--bg-subtle)]/50 space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-[#1ea54c]">#{idx + 1}: {m.match}</span>
+                  <span className="font-semibold text-[var(--accent)]">#{idx + 1}: {m.match}</span>
                   <span className="text-[var(--text-secondary)]">index: {m.index}</span>
                 </div>
                 {m.groups.length > 0 && (

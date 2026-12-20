@@ -199,7 +199,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             className={`pointer-events-auto px-4 py-2.5 rounded-lg text-sm font-medium shadow-lg border backdrop-blur-sm transition-all ${
               toast.type === 'error'
                 ? 'bg-red-600 text-white border-red-500'
-                : 'bg-[#1ea54c] text-white border-emerald-400/40'
+                : 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent-bright)]/40'
             }`}
           >
             {toast.message}

@@ -66,15 +66,15 @@ export function LoremIpsumGeneratorTool() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <FieldLabel>{locale === 'zh' ? `段落数 (${paragraphs})` : `Paragraphs (${paragraphs})`}</FieldLabel>
-          <input type="range" min={1} max={15} value={paragraphs} onChange={(e) => setParagraphs(Number(e.target.value))} className="w-full accent-[#1ea54c]" />
+          <input type="range" min={1} max={15} value={paragraphs} onChange={(e) => setParagraphs(Number(e.target.value))} className="w-full accent-[var(--accent)]" />
         </div>
         <div>
           <FieldLabel>{locale === 'zh' ? `每段句数 (${sentencesPerPara})` : `Sentences / para (${sentencesPerPara})`}</FieldLabel>
-          <input type="range" min={1} max={15} value={sentencesPerPara} onChange={(e) => setSentencesPerPara(Number(e.target.value))} className="w-full accent-[#1ea54c]" />
+          <input type="range" min={1} max={15} value={sentencesPerPara} onChange={(e) => setSentencesPerPara(Number(e.target.value))} className="w-full accent-[var(--accent)]" />
         </div>
         <div>
           <FieldLabel>{locale === 'zh' ? `每句词数 (${wordsPerSentence})` : `Words / sentence (${wordsPerSentence})`}</FieldLabel>
-          <input type="range" min={3} max={25} value={wordsPerSentence} onChange={(e) => setWordsPerSentence(Number(e.target.value))} className="w-full accent-[#1ea54c]" />
+          <input type="range" min={3} max={25} value={wordsPerSentence} onChange={(e) => setWordsPerSentence(Number(e.target.value))} className="w-full accent-[var(--accent)]" />
         </div>
       </div>
 
@@ -129,7 +129,7 @@ export function TextStatisticsTool() {
         ].map((item) => (
           <div key={item.label} className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-subtle)] p-3.5 text-center">
             <div className="text-xs text-[var(--text-secondary)]">{item.label}</div>
-            <div className="mt-1 text-2xl font-bold font-mono text-[#1ea54c]">{item.val}</div>
+            <div className="mt-1 text-2xl font-bold font-mono text-[var(--accent)]">{item.val}</div>
           </div>
         ))}
       </div>
@@ -182,7 +182,7 @@ export function TextDiffTool() {
               key={idx}
               className={
                 part.added
-                  ? 'bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 rounded px-0.5'
+                  ? 'bg-[#46c6ba]/25 text-[#1a5852] dark:text-[#99dfda] rounded px-0.5'
                   : part.removed
                     ? 'bg-red-500/25 text-red-600 dark:text-red-300 line-through rounded px-0.5'
                     : ''

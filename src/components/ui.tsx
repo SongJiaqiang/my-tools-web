@@ -76,7 +76,7 @@ export function CopyButton({
 
   const variantClass =
     variant === 'primary'
-      ? 'bg-[#1ea54c] hover:bg-[#178f3f] text-white border border-transparent'
+      ? 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] border border-transparent'
       : variant === 'outline'
         ? 'border border-[var(--border-color)] bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)] text-[var(--text-primary)]'
         : 'hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]';
@@ -89,7 +89,7 @@ export function CopyButton({
       className={`inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${sizeClass} ${variantClass} ${className}`}
       title={locale === 'zh' ? '复制' : 'Copy'}
     >
-      {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+      {copied ? <Check className="w-3.5 h-3.5 text-[var(--accent)]" /> : <Copy className="w-3.5 h-3.5" />}
       {label !== undefined && <span>{copied ? (locale === 'zh' ? '已复制' : 'Copied') : label}</span>}
     </button>
   );
@@ -155,7 +155,7 @@ export function InputRow({
           {label}
         </span>
       )}
-      <div className="flex-1 flex items-center gap-1.5 rounded-md border border-[var(--border-color)] bg-[var(--bg-subtle)] px-3 py-1.5 focus-within:border-[#1ea54c] transition-colors">
+      <div className="flex-1 flex items-center gap-1.5 rounded-md border border-[var(--border-color)] bg-[var(--bg-subtle)] px-3 py-1.5 focus-within:border-[var(--accent)] transition-colors">
         <input
           type={type}
           value={value}
@@ -203,7 +203,7 @@ export function TextInput({
       step={step}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className={`w-full rounded-md border border-[var(--border-color)] bg-[var(--bg-subtle)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[#1ea54c] transition-colors ${
+      className={`w-full rounded-md border border-[var(--border-color)] bg-[var(--bg-subtle)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent)] transition-colors ${
         mono ? 'font-mono' : ''
       } ${className}`}
     />
@@ -234,7 +234,7 @@ export function TextArea({
       rows={rows}
       onChange={(e) => onChange?.(e.target.value)}
       placeholder={placeholder}
-      className={`w-full rounded-md border border-[var(--border-color)] bg-[var(--bg-subtle)] p-3 text-sm text-[var(--text-primary)] outline-none focus:border-[#1ea54c] transition-colors resize-y ${
+      className={`w-full rounded-md border border-[var(--border-color)] bg-[var(--bg-subtle)] p-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent)] transition-colors resize-y ${
         mono ? 'font-mono' : ''
       } ${className}`}
     />
@@ -256,7 +256,7 @@ export function SelectInput<T extends string>({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value as T)}
-      className={`rounded-md border border-[var(--border-color)] bg-[var(--bg-subtle)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[#1ea54c] transition-colors cursor-pointer ${className}`}
+      className={`rounded-md border border-[var(--border-color)] bg-[var(--bg-subtle)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent)] transition-colors cursor-pointer ${className}`}
     >
       {options.map((opt) => (
         <option key={opt.value} value={opt.value}>
@@ -284,7 +284,7 @@ export function ToggleSwitch({
         aria-checked={checked}
         onClick={() => onChange(!checked)}
         className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-          checked ? 'bg-[#1ea54c]' : 'bg-slate-400/40 dark:bg-neutral-600'
+          checked ? 'bg-[var(--accent)]' : 'bg-[#6f908a]/40 dark:bg-[#3c635f]/60'
         }`}
       >
         <span
@@ -315,7 +315,7 @@ export function ActionButton({
 }) {
   const styles =
     variant === 'primary'
-      ? 'bg-[#1ea54c] hover:bg-[#178f3f] text-white border-transparent'
+      ? 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] border-transparent'
       : variant === 'danger'
         ? 'bg-red-600/15 hover:bg-red-600/25 text-red-500 border-red-500/30'
         : 'bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)] text-[var(--text-primary)] border-[var(--border-color)]';

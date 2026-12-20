@@ -64,7 +64,7 @@ export function TokenGeneratorTool() {
           max={512}
           value={length}
           onChange={(e) => setLength(Number(e.target.value))}
-          className="w-full accent-[#1ea54c] cursor-pointer"
+          className="w-full accent-[var(--accent)] cursor-pointer"
         />
       </div>
 
@@ -210,7 +210,7 @@ export function BcryptTool() {
               max={12}
               value={saltCount}
               onChange={(e) => setSaltCount(Number(e.target.value))}
-              className="w-full accent-[#1ea54c]"
+              className="w-full accent-[var(--accent)]"
             />
           </div>
           <CopyableField label="Bcrypt Hash" value={hashed} placeholder="$2a$10$..." />
@@ -232,7 +232,7 @@ export function BcryptTool() {
             {matchResult === null ? (
               <span className="text-[var(--text-secondary)]">—</span>
             ) : matchResult ? (
-              <span className="font-semibold text-[#1ea54c]">{locale === 'zh' ? '匹配 (Yes)' : 'Yes'}</span>
+              <span className="font-semibold text-[var(--accent)]">{locale === 'zh' ? '匹配 (Yes)' : 'Yes'}</span>
             ) : (
               <span className="font-semibold text-red-500">{locale === 'zh' ? '不匹配 (No)' : 'No'}</span>
             )}
@@ -591,8 +591,8 @@ export function PasswordStrengthTool() {
     const score = Math.min(100, Math.round((entropy / 80) * 100));
 
     let label = { zh: '极弱', en: 'Very weak', color: 'bg-red-500' };
-    if (entropy >= 80) label = { zh: '极强', en: 'Very strong', color: 'bg-[#1ea54c]' };
-    else if (entropy >= 60) label = { zh: '强', en: 'Strong', color: 'bg-emerald-500' };
+    if (entropy >= 80) label = { zh: '极强', en: 'Very strong', color: 'bg-[var(--accent)]' };
+    else if (entropy >= 60) label = { zh: '强', en: 'Strong', color: 'bg-[#46c6ba]' };
     else if (entropy >= 40) label = { zh: '中等', en: 'Moderate', color: 'bg-amber-500' };
     else if (entropy >= 25) label = { zh: '较弱', en: 'Weak', color: 'bg-orange-500' };
 
@@ -668,7 +668,7 @@ export function PasswordStrengthTool() {
             key={item.label}
             className={`px-2.5 py-1 rounded-full border ${
               item.ok
-                ? 'border-[#1ea54c]/40 bg-[#1ea54c]/15 text-[#1ea54c]'
+                ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]'
                 : 'border-[var(--border-color)] text-[var(--text-secondary)] opacity-60'
             }`}
           >

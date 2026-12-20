@@ -50,13 +50,13 @@ export function Sidebar() {
         onClick={handleNavClick}
         className={`group/item flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[13px] transition-colors ${
           active
-            ? 'bg-[var(--accent-soft)] text-[#1ea54c] font-medium'
+            ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-medium'
             : 'text-[var(--text-primary)]/90 hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
         }`}
       >
         <Icon
           className={`w-3.5 h-3.5 shrink-0 ${
-            active ? 'text-[#1ea54c]' : 'text-[var(--text-secondary)]'
+            active ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'
           }`}
         />
         <span className="truncate flex-1">{t(tool.name)}</span>
@@ -87,10 +87,10 @@ export function Sidebar() {
           }
           className={`shrink-0 p-1 -mr-1 rounded transition-all cursor-pointer opacity-0 group-hover/item:opacity-100 focus:opacity-100 ${
             mode === 'pinned'
-              ? 'text-[var(--text-secondary)] hover:text-rose-500 hover:bg-rose-500/10'
+              ? 'text-[var(--text-secondary)] hover:text-[var(--rose)] hover:bg-[#d68088]/15'
               : toolPinned
-                ? 'text-[#1ea54c] hover:bg-[#1ea54c]/15'
-                : 'text-[var(--text-secondary)] hover:text-[#1ea54c] hover:bg-[#1ea54c]/15'
+                ? 'text-[var(--accent)] hover:bg-[var(--accent-soft)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--accent)] hover:bg-[var(--accent-soft)]'
           }`}
         >
           {mode === 'pinned' ? (
@@ -161,7 +161,7 @@ export function Sidebar() {
                 ) : (
                   <ChevronDown className="w-3.5 h-3.5 shrink-0" />
                 )}
-                <Pin className="w-3 h-3 shrink-0 text-[#1ea54c]" />
+                <Pin className="w-3 h-3 shrink-0 text-[var(--accent)]" />
                 <span className="truncate">{locale === 'zh' ? '置顶' : 'Pinned'}</span>
                 <span className="ml-auto text-[11px] opacity-55">{pinnedTools.length}</span>
               </button>
@@ -193,7 +193,7 @@ export function Sidebar() {
                   ) : (
                     <ChevronDown className="w-3.5 h-3.5" />
                   )}
-                  <Heart className="w-3 h-3 text-rose-500 fill-rose-500" />
+                  <Heart className="w-3 h-3 text-[var(--rose)] fill-[var(--rose)]" />
                   <span>{locale === 'zh' ? '收藏工具' : 'Your favorite tools'}</span>
                 </button>
                 {!collapsed['favorites'] && (

@@ -13,10 +13,10 @@ function ToolGridCard({ tool }: { tool: ToolDefinition }) {
   return (
     <Link
       to={getToolPath(tool)}
-      className="group relative flex flex-col rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] p-5 transition-all duration-150 hover:border-[#1ea54c]/75 hover:shadow-md"
+      className="group relative flex flex-col rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] p-5 transition-all duration-150 hover:border-[var(--accent)]/75 hover:shadow-md"
     >
       <div className="flex items-start justify-between gap-2 mb-3">
-        <div className="text-[var(--text-secondary)] group-hover:text-[#1ea54c] transition-colors">
+        <div className="text-[var(--text-secondary)] group-hover:text-[var(--accent)] transition-colors">
           <Icon className="w-8 h-8 stroke-[1.6]" />
         </div>
         <button
@@ -28,8 +28,8 @@ function ToolGridCard({ tool }: { tool: ToolDefinition }) {
           }}
           className={`p-1.5 rounded-full transition-colors cursor-pointer ${
             fav
-              ? 'text-rose-500 hover:bg-rose-500/10'
-              : 'text-[var(--text-secondary)]/50 hover:text-rose-500 hover:bg-[var(--bg-hover)]'
+              ? 'text-[var(--rose)] hover:bg-[#d68088]/15'
+              : 'text-[var(--text-secondary)]/50 hover:text-[var(--rose)] hover:bg-[var(--bg-hover)]'
           }`}
           aria-label="Toggle favorite"
         >
@@ -37,7 +37,7 @@ function ToolGridCard({ tool }: { tool: ToolDefinition }) {
         </button>
       </div>
 
-      <h3 className="text-[15px] font-semibold text-[var(--text-primary)] group-hover:text-[#1ea54c] transition-colors truncate">
+      <h3 className="text-[15px] font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition-colors truncate">
         {t(tool.name)}
       </h3>
       <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)] line-clamp-2">
@@ -90,7 +90,7 @@ export function HomePage() {
               onClick={() => setSelectedCategory('all')}
               className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                 selectedCategory === 'all'
-                  ? 'bg-[#1ea54c] text-white'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
                   : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-color)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -103,7 +103,7 @@ export function HomePage() {
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
                   selectedCategory === cat.id
-                    ? 'bg-[#1ea54c] text-white'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
                     : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-color)] hover:text-[var(--text-primary)]'
                 }`}
               >

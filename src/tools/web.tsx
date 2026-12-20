@@ -374,7 +374,7 @@ export function HttpStatusCodesTool() {
 
   const badgeColor = (code: number) => {
     if (code < 200) return 'bg-sky-500/15 text-sky-500';
-    if (code < 300) return 'bg-emerald-500/15 text-emerald-500';
+    if (code < 300) return 'bg-[var(--accent-soft)] text-[var(--accent)]';
     if (code < 400) return 'bg-amber-500/15 text-amber-500';
     if (code < 500) return 'bg-orange-500/15 text-orange-500';
     return 'bg-red-500/15 text-red-500';
@@ -533,7 +533,7 @@ export function MimeTypesTool() {
       <div className="divide-y divide-[var(--border-color)] border border-[var(--border-color)] rounded-lg overflow-hidden">
         {rows.map(([ext, mime]) => (
           <div key={ext} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm bg-[var(--bg-subtle)]/50">
-            <span className="font-mono font-semibold text-[#1ea54c]">{ext}</span>
+            <span className="font-mono font-semibold text-[var(--accent)]">{ext}</span>
             <div className="flex items-center gap-2">
               <span className="font-mono text-xs text-[var(--text-primary)]">{mime}</span>
               <CopyButton value={mime} size="xs" />
@@ -582,7 +582,7 @@ export function KeycodeInfoTool() {
       <div className="rounded-lg border-2 border-dashed border-[var(--border-color)] bg-[var(--bg-subtle)] py-10 text-center">
         {eventInfo ? (
           <div>
-            <div className="text-4xl font-bold font-mono text-[#1ea54c]">{eventInfo.key}</div>
+            <div className="text-4xl font-bold font-mono text-[var(--accent)]">{eventInfo.key}</div>
             <div className="mt-2 text-xs text-[var(--text-secondary)]">
               {locale === 'zh' ? '按下任意按键以查看键值信息' : 'Press any key on your keyboard'}
             </div>
