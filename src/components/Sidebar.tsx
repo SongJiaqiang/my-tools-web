@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, ChevronRight, Heart } from 'lucide-react';
-import { CATEGORIES, getToolPath, type ToolCategoryId } from '../types/tool';
+import { ChevronDown, ChevronRight, Heart, Pin, PinOff } from 'lucide-react';
+import { CATEGORIES, getToolPath, type ToolCategoryId, type ToolDefinition } from '../types/tool';
 import { TOOLS } from '../tools/registry';
 import { useApp } from '../context/AppContext';
 
 export function Sidebar() {
-  const { locale, t, favorites, sidebarOpen, setSidebarOpen } = useApp();
+  const { locale, t, favorites, pinned, isPinned, togglePin, sidebarOpen, setSidebarOpen } = useApp();
   const location = useLocation();
 
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
@@ -14,6 +14,11 @@ export function Sidebar() {
   const toggleGroup = (id: string) => {
     setCollapsed((prev) => ({ ...prev, [id]: !prev[id] }));
   };
+
+  const toolMap = new Map(TOOLS.map((tool) => [tool.id, tool]));
+  const pinnedTools = pinned
+    .map((id) => toolMap.get(id))
+    .filter((tool): tool is ToolDefinition => Boolean(tool));
 
   const favoriteTools = TOOLS.filter((tool) => favorites.includes(tool.id));
 
@@ -26,6 +31,76 @@ export function Sidebar() {
     if (window.innerWidth < 1024) {
       setSidebarOpen(false);
     }
+  };
+
+  const renderToolItem = (
+    tool: ToolDefinition,
+    keyPrefix: string,
+    mode: 'pinned' | 'default' = 'default',
+  ) => {
+    const toolPath = getToolPath(tool);
+    const active = location.pathname === toolPath;
+    const Icon = tool.icon;
+    const toolPinned = isPinned(tool.id);
+
+    return (
+      <Link
+        key={`${keyPrefix}-${tool.id}`}
+        to={toolPath}
+        onClick={handleNavClick}
+        className={`group/item flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[13px] transition-colors ${
+          active
+            ? 'bg-[var(--accent-soft)] text-[#1ea54c] font-medium'
+            : 'text-[var(--text-primary)]/90 hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+        }`}
+      >
+        <Icon
+          className={`w-3.5 h-3.5 shrink-0 ${
+            active ? 'text-[#1ea54c]' : 'text-[var(--text-secondary)]'
+          }`}
+        />
+        <span className="truncate flex-1">{t(tool.name)}</span>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            togglePin(tool.id);
+          }}
+          title={
+            mode === 'pinned' || toolPinned
+              ? locale === 'zh'
+                ? '取消置顶'
+                : 'Unpin'
+              : locale === 'zh'
+                ? '置顶到顶部'
+                : 'Pin to top'
+          }
+          aria-label={
+            mode === 'pinned' || toolPinned
+              ? locale === 'zh'
+                ? `取消置顶 ${t(tool.name)}`
+                : `Unpin ${t(tool.name)}`
+              : locale === 'zh'
+                ? `置顶 ${t(tool.name)}`
+                : `Pin ${t(tool.name)}`
+          }
+          className={`shrink-0 p-1 -mr-1 rounded transition-all cursor-pointer opacity-0 group-hover/item:opacity-100 focus:opacity-100 ${
+            mode === 'pinned'
+              ? 'text-[var(--text-secondary)] hover:text-rose-500 hover:bg-rose-500/10'
+              : toolPinned
+                ? 'text-[#1ea54c] hover:bg-[#1ea54c]/15'
+                : 'text-[var(--text-secondary)] hover:text-[#1ea54c] hover:bg-[#1ea54c]/15'
+          }`}
+        >
+          {mode === 'pinned' ? (
+            <PinOff className="w-3.5 h-3.5" />
+          ) : (
+            <Pin className={`w-3.5 h-3.5 ${toolPinned ? 'fill-current' : ''}`} />
+          )}
+        </button>
+      </Link>
+    );
   };
 
   return (
@@ -74,6 +149,37 @@ export function Sidebar() {
 
           {/* Scrollable navigation */}
           <nav className="flex-1 overflow-y-auto px-2.5 pb-6 pt-1 space-y-2">
+            {/* Pinned Tools (always first, stored in browser localStorage) */}
+            <div>
+              <button
+                type="button"
+                onClick={() => toggleGroup('pinned')}
+                className="w-full flex items-center gap-1.5 px-2 py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                {collapsed['pinned'] ? (
+                  <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <Pin className="w-3 h-3 shrink-0 text-[#1ea54c]" />
+                <span className="truncate">{locale === 'zh' ? '置顶' : 'Pinned'}</span>
+                <span className="ml-auto text-[11px] opacity-55">{pinnedTools.length}</span>
+              </button>
+              {!collapsed['pinned'] && (
+                <div className="mt-0.5 ml-2 pl-2 border-l border-[var(--border-color)] space-y-0.5">
+                  {pinnedTools.length > 0 ? (
+                    pinnedTools.map((tool) => renderToolItem(tool, 'pin', 'pinned'))
+                  ) : (
+                    <div className="px-2.5 py-1.5 text-[11px] text-[var(--text-secondary)]/70 select-none">
+                      {locale === 'zh'
+                        ? '悬停工具右侧点击图钉置顶'
+                        : 'Hover a tool to pin it here'}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
             {/* Favorites */}
             {favoriteTools.length > 0 && (
               <div>
@@ -91,27 +197,8 @@ export function Sidebar() {
                   <span>{locale === 'zh' ? '收藏工具' : 'Your favorite tools'}</span>
                 </button>
                 {!collapsed['favorites'] && (
-                  <div className="mt-0.5 space-y-0.5">
-                    {favoriteTools.map((tool) => {
-                      const toolPath = getToolPath(tool);
-                      const active = location.pathname === toolPath;
-                      const Icon = tool.icon;
-                      return (
-                        <Link
-                          key={`fav-${tool.id}`}
-                          to={toolPath}
-                          onClick={handleNavClick}
-                          className={`flex items-center gap-2.5 px-3 py-1.5 rounded-md text-[13px] transition-colors ${
-                            active
-                              ? 'bg-[var(--accent-soft)] text-[#1ea54c] font-medium'
-                              : 'text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
-                          }`}
-                        >
-                          <Icon className="w-4 h-4 shrink-0 opacity-80" />
-                          <span className="truncate">{t(tool.name)}</span>
-                        </Link>
-                      );
-                    })}
+                  <div className="mt-0.5 ml-2 pl-2 border-l border-[var(--border-color)] space-y-0.5">
+                    {favoriteTools.map((tool) => renderToolItem(tool, 'fav', 'default'))}
                   </div>
                 )}
               </div>
@@ -137,30 +224,7 @@ export function Sidebar() {
                   </button>
                   {!isCollapsed && (
                     <div className="mt-0.5 ml-2 pl-2 border-l border-[var(--border-color)] space-y-0.5">
-                      {group.tools.map((tool) => {
-                        const toolPath = getToolPath(tool);
-                        const active = location.pathname === toolPath;
-                        const Icon = tool.icon;
-                        return (
-                          <Link
-                            key={tool.id}
-                            to={toolPath}
-                            onClick={handleNavClick}
-                            className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-[13px] transition-colors ${
-                              active
-                                ? 'bg-[var(--accent-soft)] text-[#1ea54c] font-medium'
-                                : 'text-[var(--text-primary)]/90 hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
-                            }`}
-                          >
-                            <Icon
-                              className={`w-3.5 h-3.5 shrink-0 ${
-                                active ? 'text-[#1ea54c]' : 'text-[var(--text-secondary)]'
-                              }`}
-                            />
-                            <span className="truncate">{t(tool.name)}</span>
-                          </Link>
-                        );
-                      })}
+                      {group.tools.map((tool) => renderToolItem(tool, 'cat', 'default'))}
                     </div>
                   )}
                 </div>

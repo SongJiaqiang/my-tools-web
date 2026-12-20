@@ -18,6 +18,9 @@ interface AppContextValue {
   favorites: string[];
   isFavorite: (id: string) => boolean;
   toggleFavorite: (id: string) => void;
+  pinned: string[];
+  isPinned: (id: string) => boolean;
+  togglePin: (id: string) => void;
   sidebarOpen: boolean;
   setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
   searchOpen: boolean;
@@ -50,6 +53,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   });
 
+  const [pinned, setPinned] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('it-tools-pinned');
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : [];
+    } catch {
+      return [];
+    }
+  });
+
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => window.innerWidth >= 1024);
   const [searchOpen, setSearchOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -72,6 +85,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     localStorage.setItem('it-tools-favorites', JSON.stringify(favorites));
   }, [favorites]);
+
+  useEffect(() => {
+    localStorage.setItem('it-tools-pinned', JSON.stringify(pinned));
+  }, [pinned]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -104,6 +121,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const toggleFavorite = useCallback((id: string) => {
     setFavorites((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  }, []);
+
+  const isPinned = useCallback(
+    (id: string) => pinned.includes(id),
+    [pinned],
+  );
+
+  const togglePin = useCallback((id: string) => {
+    setPinned((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
   }, []);
@@ -151,6 +179,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         favorites,
         isFavorite,
         toggleFavorite,
+        pinned,
+        isPinned,
+        togglePin,
         sidebarOpen,
         setSidebarOpen,
         searchOpen,
