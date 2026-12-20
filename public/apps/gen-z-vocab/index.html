@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gen-Z Vocab Lab — 200 Words Mastery Trainer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <span class="brand-badge">⚡</span>
+        <div class="brand-text">
+          <h1>Gen-Z Vocab Lab</h1>
+          <span class="brand-sub">EV Academy · 200 Words (Vol 1 &amp; 2)</span>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Study modes">
+        <button class="mode-tab active" data-mode="flashcards" role="tab" aria-selected="true">
+          <span>🃏</span><span>Flashcards</span>
+          <span class="tab-pill" id="dueBadge">0</span>
+        </button>
+        <button class="mode-tab" data-mode="quiz" role="tab">
+          <span>⚡</span><span>Quiz</span>
+        </button>
+        <button class="mode-tab" data-mode="match" role="tab">
+          <span>🧩</span><span>Match</span>
+        </button>
+        <button class="mode-tab" data-mode="typing" role="tab">
+          <span>💬</span><span>Chat Cloze</span>
+        </button>
+        <button class="mode-tab" data-mode="vault" role="tab">
+          <span>📋</span><span>All Words</span>
+          <span class="tab-pill" id="allWordsBadge">200</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="vol-switch" role="group" aria-label="Volume filter">
+          <button class="vol-btn active" data-vol="all">All</button>
+          <button class="vol-btn" data-vol="1">Vol 1</button>
+          <button class="vol-btn" data-vol="2">Vol 2</button>
+        </div>
+        <button class="icon-btn" id="btnSlowSpeech" title="Toggle slower pronunciation (0.82x)">🐢</button>
+        <button class="icon-btn" id="btnSoundToggle" title="Toggle UI sound effects">🔊</button>
+        <button class="icon-btn" id="btnThemeToggle" title="Switch light / dark theme">☀️</button>
+        <button class="icon-btn" id="btnExportModal" title="Export / Import study progress">⬇️</button>
+      </div>
+    </div>
+
+    <!-- Global Quick Search Bar (always accessible from every tab) -->
+    <div class="global-search-bar">
+      <div class="global-search-box">
+        <span class="gs-icon">🔍</span>
+        <input
+          type="search"
+          id="globalSearchInput"
+          placeholder="Search any of the 200 Gen-Z words, meanings, or examples... (Press / or ⌘K)"
+          autocomplete="off"
+          aria-label="Search Gen-Z vocabulary"
+        />
+        <span class="gs-count hidden" id="globalSearchCount">0 matches</span>
+        <button class="gs-clear hidden" id="globalSearchClear" title="Clear search">✕</button>
+        <kbd class="gs-kbd">/</kbd>
+        <div class="gs-dropdown hidden" id="globalSearchDropdown" role="listbox"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Dashboard Progress & Category Strip -->
+    <section class="stats-bar" aria-label="Progress summary">
+      <div class="stats-left">
+        <div class="stat-card mastery-stat">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 44 44" class="progress-ring">
+              <circle cx="22" cy="22" r="18" class="ring-bg"></circle>
+              <circle cx="22" cy="22" r="18" class="ring-fill" id="masteryRing"></circle>
+            </svg>
+            <span class="ring-pct" id="masteryPct">0%</span>
+          </div>
+          <div class="stat-meta">
+            <strong id="masteryCount">0 / 200 Mastered</strong>
+            <span id="learningSub">0 learning · 200 to learn</span>
+          </div>
+        </div>
+
+        <div class="stat-pill">
+          <span class="stat-icon">🔥</span>
+          <div>
+            <strong id="streakCount">1 Day</strong>
+            <span>Streak</span>
+          </div>
+        </div>
+
+        <div class="stat-pill">
+          <span class="stat-icon">✨</span>
+          <div>
+            <strong id="xpCount">0 XP</strong>
+            <span id="rankLabel">Rank: Normie</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="category-pills" id="categoryPills" role="group" aria-label="Filter by category"></div>
+    </section>
+
+    <!-- MODE 1: FLASHCARDS (3D Flip + Spaced Repetition) -->
+    <section class="mode-panel active" id="panel-flashcards">
+      <div class="panel-toolbar">
+        <div class="seg-group" id="fcDeckFilter">
+          <button class="seg-btn active" data-deck="srs">Smart Review (SRS)</button>
+          <button class="seg-btn" data-deck="to_learn">To Learn</button>
+          <button class="seg-btn" data-deck="bookmarked">★ Bookmarked</button>
+          <button class="seg-btn" data-deck="all">Shuffle All</button>
+        </div>
+        <div class="toolbar-right">
+          <span class="counter-pill" id="fcCounter">1 / 200</span>
+          <button class="ghost-btn" id="fcShuffleBtn">🔀 Shuffle</button>
+        </div>
+      </div>
+
+      <div class="flashcard-stage" id="fcStage">
+        <div class="flashcard-3d" id="fcCard">
+          <!-- FRONT -->
+          <div class="fc-face fc-front" id="fcFront">
+            <div class="fc-top">
+              <div class="fc-badges">
+                <span class="vol-tag" id="fcVolTag">VOL 1 · #01</span>
+                <span class="cat-tag" id="fcCatTag">Approval, Hype &amp; Compliments</span>
+                <span class="status-dot-tag" id="fcStatusTag">To Learn</span>
+              </div>
+              <div class="fc-top-actions">
+                <button class="circle-btn" id="fcSpeakFront" title="Pronounce term (S)">🔊</button>
+                <button class="circle-btn" id="fcBookmarkBtn" title="Bookmark word (B)">☆</button>
+              </div>
+            </div>
+
+            <div class="fc-front-center">
+              <div class="fc-emoji-box" id="fcEmoji">🍽️</div>
+              <h2 class="fc-term" id="fcTerm">Ate (and left no crumbs)</h2>
+              <p class="fc-prompt">Can you recall the meaning &amp; use it in a sentence?</p>
+
+              <div class="fc-hint-area hidden" id="fcHintBox">
+                <img id="fcHintPhoto" class="fc-hint-thumb" alt="Visual hint" />
+                <div class="fc-hint-text">
+                  <span class="hint-kicker">VISUAL &amp; GRAMMAR HINT</span>
+                  <div id="fcHintChips" class="wf-chips"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="fc-front-footer">
+              <button class="ghost-btn" id="fcHintBtn">💡 Peek Hint (H)</button>
+              <button class="primary-btn" id="fcFlipBtn">Flip Card ↻ <kbd>Space</kbd></button>
+            </div>
+          </div>
+
+          <!-- BACK -->
+          <div class="fc-face fc-back" id="fcBack">
+            <div class="fc-top">
+              <div class="fc-badges">
+                <span class="vol-tag" id="fcVolTagBack">VOL 1 · #01</span>
+                <h3 class="fc-back-term" id="fcBackTerm">Ate (and left no crumbs)</h3>
+              </div>
+              <div class="fc-top-actions">
+                <button class="circle-btn" id="fcSpeakExample" title="Read example aloud">🗣️</button>
+                <button class="circle-btn" id="fcFlipBackBtn" title="Flip back (Space)">↻</button>
+              </div>
+            </div>
+
+            <div class="fc-back-grid">
+              <div class="fc-photo-frame">
+                <img id="fcPhoto" alt="Vocabulary scene" />
+                <span class="photo-badge" id="fcPhotoBadge">📸 In Context</span>
+              </div>
+
+              <div class="fc-back-info">
+                <div class="info-block">
+                  <span class="kicker">📖 MEANING</span>
+                  <p class="fc-meaning" id="fcMeaning"></p>
+                </div>
+
+                <div class="info-block">
+                  <span class="kicker">🔤 WORD FAMILY</span>
+                  <div class="wf-chips" id="fcWordFamily"></div>
+                </div>
+
+                <div class="info-block chat-box">
+                  <div class="chat-box-hdr">
+                    <span>💬 GROUP CHAT EXAMPLE</span>
+                    <button class="mini-speak" id="fcMiniSpeak">🔊 Play</button>
+                  </div>
+                  <div class="chat-bubbles" id="fcChatBubbles"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="srs-bar">
+              <span class="srs-label">How well did you remember this?</span>
+              <div class="srs-buttons">
+                <button class="srs-btn srs-again" data-rate="again">
+                  <strong>Again</strong><span>Re-queue now · 1</span>
+                </button>
+                <button class="srs-btn srs-hard" data-rate="hard">
+                  <strong>Hard</strong><span>1 day · 2</span>
+                </button>
+                <button class="srs-btn srs-good" data-rate="good">
+                  <strong>Good</strong><span>3 days · 3</span>
+                </button>
+                <button class="srs-btn srs-easy" data-rate="easy">
+                  <strong>Mastered!</strong><span>7 days · 4</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fc-nav-row">
+        <button class="ghost-btn" id="fcPrevBtn">← Previous</button>
+        <div class="shortcut-hint">Shortcuts: <kbd>Space</kbd> Flip · <kbd>1–4</kbd> Rate · <kbd>S</kbd> Speak · <kbd>H</kbd> Hint · <kbd>B</kbd> Bookmark</div>
+        <button class="ghost-btn" id="fcNextBtn">Next →</button>
+      </div>
+    </section>
+
+    <!-- MODE 2: QUIZ ARENA -->
+    <section class="mode-panel" id="panel-quiz">
+      <div class="panel-toolbar">
+        <div class="seg-group" id="quizTypeGroup">
+          <button class="seg-btn active" data-qtype="meaning">📖 Meaning → Slang</button>
+          <button class="seg-btn" data-qtype="context">💬 Chat Fill-in-Blank</button>
+          <button class="seg-btn" data-qtype="audio">🎧 Audio Listening</button>
+        </div>
+        <div class="toolbar-right">
+          <span class="combo-pill" id="quizCombo">🔥 0× Streak</span>
+          <span class="counter-pill" id="quizProgress">Q 1 / 10</span>
+          <button class="ghost-btn" id="quizRestartBtn">↻ New Round</button>
+        </div>
+      </div>
+
+      <div class="quiz-card" id="quizActiveView">
+        <div class="quiz-progress-track">
+          <div class="quiz-progress-fill" id="quizBarFill"></div>
+        </div>
+
+        <div class="quiz-body">
+          <div class="quiz-media">
+            <img id="quizPhoto" alt="Quiz context scene" />
+            <span class="photo-badge" id="quizCatBadge">Category</span>
+          </div>
+          <div class="quiz-prompt-col">
+            <span class="kicker" id="quizKicker">WHICH GEN-Z TERM MATCHES THIS MEANING?</span>
+            <h2 class="quiz-question" id="quizQuestion"></h2>
+            <button class="ghost-btn hidden" id="quizAudioPlay">🔊 Play Sentence Again</button>
+          </div>
+        </div>
+
+        <div class="quiz-options" id="quizOptions"></div>
+
+        <div class="quiz-feedback hidden" id="quizFeedback">
+          <div class="feedback-left">
+            <strong id="fbTitle">Correct!</strong>
+            <p id="fbExplain"></p>
+          </div>
+          <button class="primary-btn" id="quizNextBtn">Next Question →</button>
+        </div>
+      </div>
+
+      <div class="quiz-summary hidden" id="quizSummaryView">
+        <div class="summary-trophy" id="summaryEmoji">🏆</div>
+        <h2 id="summaryHeadline">You Ate That Quiz!</h2>
+        <p id="summarySub">You scored 9 / 10 and earned +180 XP.</p>
+        <div class="summary-missed hidden" id="summaryMissedWrap">
+          <h4>Words to review:</h4>
+          <div class="missed-chips" id="summaryMissedChips"></div>
+        </div>
+        <div class="summary-actions">
+          <button class="primary-btn" id="summaryNewBtn">⚡ Start New 10-Question Round</button>
+          <button class="ghost-btn hidden" id="summaryReviewMissedBtn">🃏 Practice Missed in Flashcards</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 3: MATCH SPRINT -->
+    <section class="mode-panel" id="panel-match">
+      <div class="panel-toolbar">
+        <div class="match-stats">
+          <span class="counter-pill">⏱️ <strong id="matchTimer">0.0s</strong></span>
+          <span class="counter-pill">✅ <strong id="matchPairs">0 / 6</strong></span>
+          <span class="counter-pill">🏆 Best: <strong id="matchBest">--</strong></span>
+        </div>
+        <button class="primary-btn" id="matchNewBtn">🔀 New 6-Pair Board</button>
+      </div>
+
+      <p class="match-instruction">Match each <strong>Gen-Z term</strong> with its <strong>meaning</strong> as fast as you can!</p>
+      <div class="match-grid" id="matchGrid"></div>
+
+      <div class="match-win hidden" id="matchWinBox">
+        <div class="summary-trophy">🚀</div>
+        <h2 id="matchWinTitle">Board Cleared!</h2>
+        <p id="matchWinSub">Time: 14.2s · +60 XP earned</p>
+        <button class="primary-btn" id="matchPlayAgainBtn">⚡ Play Another Round</button>
+      </div>
+    </section>
+
+    <!-- MODE 4: CHAT CLOZE (ACTIVE TYPING RECALL) -->
+    <section class="mode-panel" id="panel-typing">
+      <div class="panel-toolbar">
+        <div class="match-stats">
+          <span class="combo-pill" id="typeStreak">🔥 0 Streak</span>
+          <span class="counter-pill" id="typeScore">Solved: 0</span>
+        </div>
+        <button class="ghost-btn" id="typeSkipBtn">Skip Word →</button>
+      </div>
+
+      <div class="typing-card">
+        <div class="typing-layout">
+          <div class="typing-photo-wrap">
+            <img id="typePhoto" alt="Chat context photo" />
+            <span class="photo-badge" id="typeCatBadge">Category</span>
+          </div>
+
+          <div class="typing-right">
+            <span class="kicker">💬 COMPLETE THE GROUP CHAT MESSAGE</span>
+            <div class="typing-chat-bubble" id="typeSentence"></div>
+
+            <div class="typing-clue-box">
+              <span class="kicker">📖 MEANING CLUE</span>
+              <p id="typeMeaning"></p>
+            </div>
+
+            <form id="typeForm" class="type-form" autocomplete="off">
+              <input type="text" id="typeInput" class="type-input" placeholder="Type the missing Gen-Z word or phrase..." />
+              <button type="submit" class="primary-btn">Check ↵</button>
+            </form>
+
+            <div class="type-helpers">
+              <button class="ghost-btn" id="typeHintBtn">💡 Letter Hint</button>
+              <button class="ghost-btn" id="typeSpeakBtn">🔊 Hear Word</button>
+              <button class="ghost-btn" id="typeRevealBtn">👁️ Reveal Answer</button>
+            </div>
+
+            <div class="type-feedback hidden" id="typeFeedback"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 5: ALL VOCABULARY LIST & VAULT -->
+    <section class="mode-panel" id="panel-vault">
+      <div class="vault-controls">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="search" id="vaultSearch" placeholder="Search by part of word, phrase, meaning, or example..." autocomplete="off" />
+        </div>
+        <div class="seg-group" id="vaultSearchScope" title="Choose which fields to search">
+          <button class="seg-btn active" data-scope="all">All Fields</button>
+          <button class="seg-btn" data-scope="word">Word / Phrase</button>
+          <button class="seg-btn" data-scope="example">Example</button>
+          <button class="seg-btn" data-scope="meaning">Meaning</button>
+        </div>
+        <span class="counter-pill" id="vaultCount">200 words</span>
+      </div>
+
+      <div class="vault-controls vault-controls-row2">
+        <div class="sort-bar">
+          <span class="sort-label">Order by:</span>
+          <div class="seg-group" id="vaultSortGroup">
+            <button class="seg-btn active" data-sort="default"># Default</button>
+            <button class="seg-btn" data-sort="az">A → Z</button>
+            <button class="seg-btn" data-sort="za">Z → A</button>
+            <button class="seg-btn" data-sort="len_asc">Letters ↑ (Short)</button>
+            <button class="seg-btn" data-sort="len_desc">Letters ↓ (Long)</button>
+          </div>
+        </div>
+
+        <div class="vault-right-controls">
+          <div class="seg-group" id="vaultStatusFilter">
+            <button class="seg-btn active" data-vstatus="all">All</button>
+            <button class="seg-btn" data-vstatus="to_learn">To Learn</button>
+            <button class="seg-btn" data-vstatus="learning">Learning</button>
+            <button class="seg-btn" data-vstatus="mastered">Mastered</button>
+            <button class="seg-btn" data-vstatus="bookmarked">★ Saved</button>
+          </div>
+          <div class="seg-group" id="vaultViewToggle" title="Switch List or Card Grid view">
+            <button class="seg-btn active" data-view="list">☰ List</button>
+            <button class="seg-btn" data-view="grid">▦ Cards</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="vault-list-wrap" id="vaultListWrap">
+        <div class="vocab-list-header">
+          <span>Word / Phrase</span>
+          <span>Letters</span>
+          <span>Meaning &amp; Example</span>
+          <span>Status &amp; Actions</span>
+        </div>
+        <div class="vocab-list" id="vaultList"></div>
+      </div>
+
+      <div class="vault-grid hidden" id="vaultGrid"></div>
+    </section>
+  </main>
+
+  <!-- Word Detail Modal -->
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button class="modal-close" id="detailClose" aria-label="Close">✕</button>
+      <div class="detail-grid">
+        <div class="detail-photo-col">
+          <img id="detailPhoto" alt="Vocabulary scene" />
+          <div class="detail-status-row">
+            <button class="status-cycle-btn" data-setstatus="to_learn">To Learn</button>
+            <button class="status-cycle-btn" data-setstatus="learning">Learning</button>
+            <button class="status-cycle-btn" data-setstatus="mastered">✓ Mastered</button>
+          </div>
+        </div>
+        <div class="detail-info-col">
+          <div class="fc-badges">
+            <span class="vol-tag" id="detailVolTag"></span>
+            <span class="cat-tag" id="detailCatTag"></span>
+          </div>
+          <div class="detail-title-row">
+            <span class="detail-emoji" id="detailEmoji"></span>
+            <h2 id="detailTerm"></h2>
+            <button class="circle-btn" id="detailSpeakTerm" title="Pronounce term">🔊</button>
+            <button class="circle-btn" id="detailBookmark" title="Bookmark">☆</button>
+          </div>
+          <div class="info-block">
+            <span class="kicker">📖 MEANING</span>
+            <p class="detail-meaning" id="detailMeaning"></p>
+          </div>
+          <div class="info-block">
+            <span class="kicker">🔤 WORD FAMILY</span>
+            <div class="wf-chips" id="detailWf"></div>
+          </div>
+          <div class="info-block chat-box">
+            <div class="chat-box-hdr">
+              <span>💬 GROUP CHAT EXAMPLE</span>
+              <button class="mini-speak" id="detailSpeakEx">🔊 Play</button>
+            </div>
+            <div class="chat-bubbles" id="detailChat"></div>
+          </div>
+          <div class="detail-footer">
+            <span id="detailSrsInfo" class="srs-meta">Not reviewed yet</span>
+            <div class="detail-nav">
+              <button class="ghost-btn" id="detailPrev">← Prev</button>
+              <button class="ghost-btn" id="detailNext">Next →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export / Progress Modal -->
+  <div class="modal-backdrop hidden" id="exportModal" role="dialog" aria-modal="true">
+    <div class="modal-card modal-small">
+      <button class="modal-close" id="exportClose" aria-label="Close">✕</button>
+      <h2>📊 Study Progress &amp; Backup</h2>
+      <p class="modal-desc">All progress saves automatically in your browser. Export a CSV study tracker for Excel or back up your SRS schedule.</p>
+      <div class="export-actions">
+        <button class="primary-btn" id="btnExportCsv">📄 Download Excel Study Tracker (.csv)</button>
+        <button class="ghost-btn" id="btnExportJson">💾 Backup Progress (.json)</button>
+        <label class="ghost-btn file-label">
+          📂 Restore Backup (.json)
+          <input type="file" id="importJsonInput" accept=".json" hidden />
+        </label>
+        <button class="danger-btn" id="btnResetProgress">🗑️ Reset All Progress</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

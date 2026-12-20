@@ -42,6 +42,7 @@ import {
   Compass,
   BookOpen,
   FileText,
+  GraduationCap,
   Layers,
   Cpu,
 } from 'lucide-react';
@@ -115,6 +116,7 @@ import {
   TextStatisticsTool,
 } from './text';
 import { JsonCsvConverterTool, XmlFormatterTool } from './data';
+import { GenZVocabTool } from './english';
 
 export const TOOLS: ToolDefinition[] = [
   /* ==================== CRYPTO ==================== */
@@ -850,5 +852,23 @@ export const TOOLS: ToolDefinition[] = [
     keywords: ['xml', 'format', 'prettify', 'minify', 'data'],
     icon: FileCode2,
     component: XmlFormatterTool,
+  },
+
+  /* ==================== ENGLISH ==================== */
+  {
+    id: 'gen-z-vocab',
+    slug: 'gen-z-vocab',
+    path: '/gen-z-vocab',
+    fullBleed: true,
+    category: 'english',
+    name: { en: 'Gen-z Vocab', zh: 'Gen-z Vocab' },
+    description: {
+      en: 'Master 200 Gen-Z English slang & daily expressions with flashcards, quizzes, matching games, chat cloze, audio & global search.',
+      zh: '通过闪卡记忆、测验、连连看、对话填空、真人发音与全词库检索掌握 200 个地道 Gen-Z 英语高频词汇。',
+    },
+    keywords: ['english', '英语', 'gen-z', 'vocab', 'vocabulary', 'slang', 'flashcards', '背单词', '单词'],
+    icon: GraduationCap,
+    component: GenZVocabTool,
+    isNew: true,
   },
 ];

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import { TOOLS } from '../tools/registry';
-import { CATEGORIES } from '../types/tool';
+import { CATEGORIES, getToolPath } from '../types/tool';
 import { useApp } from '../context/AppContext';
 
 export function CommandPalette() {
@@ -49,9 +49,9 @@ export function CommandPalette() {
 
   if (!searchOpen) return null;
 
-  const openTool = (slug: string) => {
+  const openTool = (path: string) => {
     setSearchOpen(false);
-    navigate(`/tool/${slug}`);
+    navigate(path);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -65,7 +65,7 @@ export function CommandPalette() {
       setSelectedIndex((i) => (results.length ? (i - 1 + results.length) % results.length : 0));
     } else if (e.key === 'Enter' && results[selectedIndex]) {
       e.preventDefault();
-      openTool(results[selectedIndex].slug);
+      openTool(getToolPath(results[selectedIndex]));
     }
   };
 
@@ -116,7 +116,7 @@ export function CommandPalette() {
                   key={tool.id}
                   type="button"
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  onClick={() => openTool(tool.slug)}
+                  onClick={() => openTool(getToolPath(tool))}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-colors cursor-pointer ${
                     selected
                       ? 'bg-[var(--accent-soft)] text-[var(--text-primary)]'

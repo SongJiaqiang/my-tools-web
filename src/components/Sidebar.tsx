@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, ChevronRight, Heart } from 'lucide-react';
-import { CATEGORIES, type ToolCategoryId } from '../types/tool';
+import { CATEGORIES, getToolPath, type ToolCategoryId } from '../types/tool';
 import { TOOLS } from '../tools/registry';
 import { useApp } from '../context/AppContext';
 
@@ -93,12 +93,13 @@ export function Sidebar() {
                 {!collapsed['favorites'] && (
                   <div className="mt-0.5 space-y-0.5">
                     {favoriteTools.map((tool) => {
-                      const active = location.pathname === `/tool/${tool.slug}`;
+                      const toolPath = getToolPath(tool);
+                      const active = location.pathname === toolPath;
                       const Icon = tool.icon;
                       return (
                         <Link
                           key={`fav-${tool.id}`}
-                          to={`/tool/${tool.slug}`}
+                          to={toolPath}
                           onClick={handleNavClick}
                           className={`flex items-center gap-2.5 px-3 py-1.5 rounded-md text-[13px] transition-colors ${
                             active
@@ -137,12 +138,13 @@ export function Sidebar() {
                   {!isCollapsed && (
                     <div className="mt-0.5 ml-2 pl-2 border-l border-[var(--border-color)] space-y-0.5">
                       {group.tools.map((tool) => {
-                        const active = location.pathname === `/tool/${tool.slug}`;
+                        const toolPath = getToolPath(tool);
+                        const active = location.pathname === toolPath;
                         const Icon = tool.icon;
                         return (
                           <Link
                             key={tool.id}
-                            to={`/tool/${tool.slug}`}
+                            to={toolPath}
                             onClick={handleNavClick}
                             className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-[13px] transition-colors ${
                               active

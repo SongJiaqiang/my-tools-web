@@ -13,7 +13,8 @@ export type ToolCategoryId =
   | 'math'
   | 'measurement'
   | 'text'
-  | 'data';
+  | 'data'
+  | 'english';
 
 export interface LocalizedText {
   en: string;
@@ -23,6 +24,8 @@ export interface LocalizedText {
 export interface ToolDefinition {
   id: string;
   slug: string;
+  path?: string;
+  fullBleed?: boolean;
   category: ToolCategoryId;
   name: LocalizedText;
   description: LocalizedText;
@@ -30,6 +33,10 @@ export interface ToolDefinition {
   icon: LucideIcon;
   component: ComponentType;
   isNew?: boolean;
+}
+
+export function getToolPath(tool: Pick<ToolDefinition, 'slug' | 'path'>): string {
+  return tool.path ?? `/tool/${tool.slug}`;
 }
 
 export interface CategoryMeta {
@@ -48,4 +55,5 @@ export const CATEGORIES: CategoryMeta[] = [
   { id: 'measurement', label: { en: 'Measurement', zh: '测量' } },
   { id: 'text', label: { en: 'Text', zh: '文本' } },
   { id: 'data', label: { en: 'Data', zh: '数据' } },
+  { id: 'english', label: { en: 'English', zh: '英语' } },
 ];

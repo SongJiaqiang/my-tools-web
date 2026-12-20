@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart } from 'lucide-react';
 import { TOOLS } from '../tools/registry';
-import { CATEGORIES, type ToolCategoryId, type ToolDefinition } from '../types/tool';
+import { CATEGORIES, getToolPath, type ToolCategoryId, type ToolDefinition } from '../types/tool';
 import { useApp } from '../context/AppContext';
 
 function ToolGridCard({ tool }: { tool: ToolDefinition }) {
@@ -12,7 +12,7 @@ function ToolGridCard({ tool }: { tool: ToolDefinition }) {
 
   return (
     <Link
-      to={`/tool/${tool.slug}`}
+      to={getToolPath(tool)}
       className="group relative flex flex-col rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] p-5 transition-all duration-150 hover:border-[#1ea54c]/75 hover:shadow-md"
     >
       <div className="flex items-start justify-between gap-2 mb-3">

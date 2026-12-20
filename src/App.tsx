@@ -4,6 +4,7 @@ import { AppProvider } from './context/AppContext';
 import { Layout } from './components/Layout';
 import { HomePage } from './pages/HomePage';
 import { ToolPage } from './pages/ToolPage';
+import { GenZVocabTool } from './tools/english';
 
 export function App() {
   return (
@@ -12,6 +13,8 @@ export function App() {
         <Layout>
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/gen-z-vocab" element={<GenZVocabTool />} />
+            <Route path="/tool/gen-z-vocab" element={<Navigate to="/gen-z-vocab" replace />} />
             <Route path="/tool/:slug" element={<ToolPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
