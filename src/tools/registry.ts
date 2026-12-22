@@ -45,6 +45,7 @@ import {
   GraduationCap,
   Layers,
   Cpu,
+  Zap,
 } from 'lucide-react';
 import type { ToolDefinition } from '../types/tool';
 import {
@@ -117,6 +118,7 @@ import {
 } from './text';
 import { JsonCsvConverterTool, XmlFormatterTool } from './data';
 import { GenZVocabTool } from './english';
+import { ExamVocabSprintTool } from './examVocabSprint';
 
 export const TOOLS: ToolDefinition[] = [
   /* ==================== CRYPTO ==================== */
@@ -869,6 +871,21 @@ export const TOOLS: ToolDefinition[] = [
     keywords: ['english', '英语', 'gen-z', 'vocab', 'vocabulary', 'slang', 'flashcards', '背单词', '单词'],
     icon: GraduationCap,
     component: GenZVocabTool,
+    isNew: true,
+  },
+  {
+    id: 'exam-vocab-sprint',
+    slug: 'exam-vocab-sprint',
+    path: '/exam-vocab-sprint',
+    category: 'english',
+    name: { en: 'Exam Vocab Sprint', zh: '考前释义选词冲刺' },
+    description: {
+      en: '1-day cramming tool for definition-to-word matching exams: 5-group stripping, memory hooks, 4-round compression & word bank simulator.',
+      zh: '专为明天“按释义选词填空”打造的突击工具：5组精简词表、9分钟快刷建钩子、4轮压缩复习与考场三步法模拟。',
+    },
+    keywords: ['english', '英语', 'exam', 'sprint', 'vocab', 'cram', '释义', '选词填空', '考前', '背单词'],
+    icon: Zap,
+    component: ExamVocabSprintTool,
     isNew: true,
   },
 ];
