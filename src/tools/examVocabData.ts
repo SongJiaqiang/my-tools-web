@@ -1,18 +1,21 @@
-export type PosBucket = 'verb' | 'noun' | 'adj' | 'phrase' | 'interj';
+import { ATTITUDE_META, GENZ_ZH_MAP, type AttitudeTag } from './examVocabZhMap';
 
-export type SentimentTag = 'positive' | 'negative' | 'neutral';
+export { ATTITUDE_META, type AttitudeTag };
+
+export type PosBucket = 'verb' | 'noun' | 'adj' | 'phrase' | 'interj';
 
 export interface SprintWord {
   id: string;
   term: string;
   meaning: string;
+  zhMeaning?: string;
   rawPos: string;
   posBucket: PosBucket;
   chapter: number;
   category: string;
   vol: number;
   num: number;
-  sentiment: SentimentTag;
+  attitude: AttitudeTag;
   autoKeywords: string[];
   pairHint?: string;
 }
@@ -70,43 +73,19 @@ export const POS_META: Record<
   },
 };
 
-export const SENTIMENT_META: Record<
-  SentimentTag,
-  { zh: string; en: string; symbol: string; cls: string }
-> = {
-  positive: {
-    zh: '正向赞美',
-    en: 'Positive',
-    symbol: '+',
-    cls: 'text-[var(--accent)] bg-[var(--accent-soft)] border-[var(--accent)]/30',
-  },
-  negative: {
-    zh: '负向吐槽',
-    en: 'Negative',
-    symbol: '−',
-    cls: 'text-[#d68088] bg-[#d68088]/15 border-[#d68088]/35',
-  },
-  neutral: {
-    zh: '中性/状态',
-    en: 'Neutral',
-    symbol: '○',
-    cls: 'text-[var(--text-secondary)] bg-[var(--bg-subtle)] border-[var(--border-color)]',
-  },
-};
-
 /* Built-in high-value antonym & contrast pairs for instant Round-1 memory hooks */
 const PAIR_GROUPS: { ids: string[]; hintZh: string; hintEn: string }[] = [
   { ids: ['v1-021', 'v1-022'], hintZh: '反义对：Cap (撒谎) ↔ No cap (没骗人/说真的)', hintEn: 'Pair: Cap (lie) ↔ No cap (for real)' },
   { ids: ['v1-025', 'v1-026'], hintZh: '反义对：Lowkey (低调/暗暗) ↔ Highkey (高调/明目张胆)', hintEn: 'Pair: Lowkey (subtly) ↔ Highkey (openly)' },
   { ids: ['v1-008', 'v1-039'], hintZh: '反义对：W (Win 赢/成功) ↔ L (Loss 输/翻车)', hintEn: 'Pair: W (win) ↔ L (loss)' },
-  { ids: ['v1-046', 'v1-047', 'v1-048'], hintZh: '三色旗：Red flag (危险信号) / Green flag (加分项) / Beige flag (无害怪癖)', hintEn: 'Trio: Red / Green / Beige flag' },
+  { ids: ['v1-046', 'v1-047', 'v1-048'], hintZh: '三色旗：Red flag (👎危险) / Green flag (👍加分) / Beige flag (😐无害怪癖)', hintEn: 'Trio: Red / Green / Beige flag' },
   { ids: ['v1-070', 'v1-071'], hintZh: '反义对：Soft launch (暗示官宣) ↔ Hard launch (高调正式官宣)', hintEn: 'Pair: Soft launch ↔ Hard launch' },
-  { ids: ['v1-098', 'v1-099'], hintZh: '反义对：FOMO (害怕错过) ↔ JOMO (享受错过/独处快乐)', hintEn: 'Pair: FOMO (fear) ↔ JOMO (joy of missing out)' },
+  { ids: ['v1-098', 'v1-099'], hintZh: '反义对：FOMO (👎害怕错过) ↔ JOMO (👍享受独处)', hintEn: 'Pair: FOMO (fear) ↔ JOMO (joy of missing out)' },
   { ids: ['v1-044', 'v1-045'], hintZh: '情感套路对：Ghosting (突然失联) ↔ Breadcrumbing (吊着/偶尔给甜头)', hintEn: 'Pair: Ghosting ↔ Breadcrumbing' },
-  { ids: ['v1-001', 'v1-054'], hintZh: '厨房反义对：Ate (表现绝杀) ↔ Cooked (完蛋/凉透了)', hintEn: 'Pair: Ate (nailed it) ↔ Cooked (doomed)' },
+  { ids: ['v1-001', 'v1-054'], hintZh: '厨房反义对：Ate (👍表现绝杀) ↔ Cooked (👎完蛋凉透)', hintEn: 'Pair: Ate (nailed it) ↔ Cooked (doomed)' },
   { ids: ['v1-018', 'v1-019'], hintZh: '穿搭近义对：Drip (潮酷配饰/穿搭) ↔ Fit (整套 outfit)', hintEn: 'Pair: Drip (stylish gear) ↔ Fit (outfit)' },
-  { ids: ['v1-056', 'v1-057'], hintZh: '角色反义对：Main character (主角光环) ↔ NPC (像路人甲/机械复读)', hintEn: 'Pair: Main character ↔ NPC' },
-  { ids: ['v1-067', 'v1-068'], hintZh: '风格反义对：Basic (平庸大众) ↔ Boujee (奢华精致)', hintEn: 'Pair: Basic (mainstream) ↔ Boujee (luxurious)' },
+  { ids: ['v1-056', 'v1-057'], hintZh: '角色反义对：Main character (👍主角光环) ↔ NPC (👎像路人甲)', hintEn: 'Pair: Main character ↔ NPC' },
+  { ids: ['v1-067', 'v1-068'], hintZh: '风格反义对：Basic (👎平庸大众) ↔ Boujee (奢华精致)', hintEn: 'Pair: Basic (mainstream) ↔ Boujee (luxurious)' },
   { ids: ['v1-031', 'v1-032'], hintZh: '吃瓜配套：Spill the tea (爆料八卦) + Receipts (实锤截图证据)', hintEn: 'Pair: Spill the tea (gossip) + Receipts (proof)' },
   { ids: ['v1-041', 'v1-042'], hintZh: '情绪近义对：Salty (酸/不爽) ↔ Pressed (急眼/过度较真)', hintEn: 'Pair: Salty (bitter) ↔ Pressed (bothered)' },
   { ids: ['v1-061', 'v1-062'], hintZh: '亲密称呼：Bestie (闺蜜/挚友) ↔ Fam (铁哥们/家人般的朋友)', hintEn: 'Pair: Bestie ↔ Fam' },
@@ -143,21 +122,24 @@ export function classifyPos(rawPos: string, term: string): PosBucket {
   return 'noun';
 }
 
-export function inferSentiment(chapter: number, meaning: string): SentimentTag {
-  if (chapter === 1) return 'positive';
-  if (chapter === 3) return 'negative';
+export function inferAttitude(chapter: number, meaning: string): AttitudeTag {
+  if (chapter === 2) return 'agr';
+  if (chapter === 1) return 'pos';
+  if (chapter === 3) return 'neg';
   const m = meaning.toLowerCase();
+  if (/(agree|true|truth|honest|seriously|lie|false|proof|gossip|for real|swear|okay)/.test(m)) {
+    return 'agr';
+  }
   if (/(awesome|amazing|flawless|impressive|delicious|great|win|success|positive|healthy|cool|stylish|confidence|joy|perfection|legendary)/.test(m)) {
-    return 'positive';
+    return 'pos';
   }
-  if (/(lie|suspicious|awkward|embarrassing|loss|failure|bitter|angry|toxic|disgust|delusional|disrespect|ruin|doomed|messy|trouble|negative|boring|stress|fake)/.test(m)) {
-    return 'negative';
+  if (/(suspicious|awkward|embarrassing|loss|failure|bitter|angry|toxic|disgust|delusional|disrespect|ruin|doomed|messy|trouble|negative|boring|stress|fake|annoy|insult|criticiz)/.test(m)) {
+    return 'neg';
   }
-  return 'neutral';
+  return 'neu';
 }
 
 export function extractAnchorKeywords(meaning: string): string[] {
-  // Handle Chinese meanings or English meanings cleanly
   const hasCjk = /[\u4e00-\u9fa5]/.test(meaning);
   if (hasCjk) {
     const segs = meaning
@@ -172,7 +154,6 @@ export function extractAnchorKeywords(meaning: string): string[] {
     .map((w) => w.trim())
     .filter((w) => w.length >= 3 && !STOPWORDS.has(w.toLowerCase()));
 
-  // Pick up to 3 most distinctive (longer / non-duplicate) words
   const seen = new Set<string>();
   const unique: string[] = [];
   for (const tok of tokens) {
@@ -192,17 +173,19 @@ export function mapRawWord(item: RawVocabItem): SprintWord {
   const rawPos = item.wordFamily?.[0]?.pos || '';
   const posBucket = classifyPos(rawPos, item.term);
   const pair = PAIR_LOOKUP.get(item.uid);
+  const zhMeta = GENZ_ZH_MAP[item.uid];
   return {
     id: item.uid,
     term: item.term,
     meaning: item.meaning,
+    zhMeaning: zhMeta?.zh,
     rawPos: rawPos || POS_META[posBucket].en.toLowerCase(),
     posBucket,
     chapter: item.chapter,
     category: item.category,
     vol: item.vol,
     num: item.num,
-    sentiment: inferSentiment(item.chapter, item.meaning),
+    attitude: zhMeta?.tag ?? inferAttitude(item.chapter, item.meaning),
     autoKeywords: extractAnchorKeywords(item.meaning),
     pairHint: pair ? pair.zh : undefined,
   };
@@ -266,7 +249,6 @@ export function splitIntoGroups(
     return groups;
   }
 
-  // Category / sequential chunking into 5 clean ~20-word groups
   const perGroup = Math.ceil(words.length / groupCount);
   const groups: WordGroup[] = [];
   for (let i = 0; i < groupCount; i++) {
@@ -293,7 +275,6 @@ export function parseCustomWordList(raw: string): SprintWord[] {
 
   const result: SprintWord[] = [];
   lines.forEach((line, idx) => {
-    // Support Tab, Pipe (|), or " - " / " : "
     let parts: string[] = [];
     if (line.includes('\t')) parts = line.split('\t');
     else if (line.includes('|')) parts = line.split('|');
@@ -312,6 +293,7 @@ export function parseCustomWordList(raw: string): SprintWord[] {
     const term = (parts[0] || '').trim().replace(/^[\d.\-*•\s]+/, '');
     const meaning = (parts[1] || '').trim();
     const rawPos = (parts[2] || '').trim();
+    const zhMeaning = (parts[3] || '').trim() || undefined;
     if (!term || !meaning) return;
 
     const posBucket = classifyPos(rawPos, term);
@@ -319,13 +301,14 @@ export function parseCustomWordList(raw: string): SprintWord[] {
       id: `custom-${idx + 1}-${term.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12)}`,
       term,
       meaning,
+      zhMeaning,
       rawPos: rawPos || POS_META[posBucket].short,
       posBucket,
       chapter: Math.floor(idx / 20) + 1,
       category: `Custom Group ${Math.floor(idx / 20) + 1}`,
       vol: 0,
       num: idx + 1,
-      sentiment: inferSentiment(0, meaning),
+      attitude: inferAttitude(0, meaning),
       autoKeywords: extractAnchorKeywords(meaning),
     });
   });

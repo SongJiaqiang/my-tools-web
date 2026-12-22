@@ -22,11 +22,12 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
+  ATTITUDE_META,
   POS_META,
-  SENTIMENT_META,
   loadGenZWords,
   parseCustomWordList,
   splitIntoGroups,
+  type AttitudeTag,
   type PosBucket,
   type SprintWord,
 } from './examVocabData';
@@ -152,12 +153,12 @@ function HighlightedMeaning({
   );
 }
 
-const SAMPLE_CUSTOM_TEXT = `Cap | A lie, exaggeration, or false claim | noun
-No cap | No lie; seriously; for real | phrase
-FOMO | Fear of missing out on an exciting event | noun
-JOMO | Joy of missing out; feeling happy skipping plans | noun
-Soft launch | Subtly hinting at a new relationship on social media | verb/noun
-Hard launch | Officially and openly revealing a new relationship | verb/noun`;
+const SAMPLE_CUSTOM_TEXT = `Cap | A lie, exaggeration, or false claim | noun | 撒谎、吹牛
+No cap | No lie; seriously; for real | phrase | 没骗人、说真的
+FOMO | Fear of missing out on an exciting event | noun | 错失恐惧症
+JOMO | Joy of missing out; feeling happy skipping plans | noun | 错失愉悦感（享受独处）
+Soft launch | Subtly hinting at a new relationship on social media | verb/noun | 含蓄暗示官宣
+Hard launch | Officially and openly revealing a new relationship | verb/noun | 高调正式官宣`;
 
 export function ExamVocabSprintTool() {
   const { locale, notify } = useApp();
@@ -175,6 +176,8 @@ export function ExamVocabSprintTool() {
   const [stage, setStage] = useState<StageId>('preprocess');
   const [groupMode, setGroupMode] = useState<GroupMode>('category');
   const [activeGroupIdx, setActiveGroupIdx] = useState(0);
+  // Global toggle for Chinese definitions: HIDDEN by default
+  const [showZh, setShowZh] = useState(false);
 
   const [progressMap, setProgressMap] = useState<Record<string, DeckProgress>>(loadProgressMap);
 
@@ -333,16 +336,18 @@ export function ExamVocabSprintTool() {
   const [maskWords, setMaskWords] = useState(false);
   const [peekedIds, setPeekedIds] = useState<Record<string, boolean>>({});
   const [posFilter, setPosFilter] = useState<PosBucket | 'all'>('all');
+  const [attitudeFilter, setAttitudeFilter] = useState<AttitudeTag | 'all'>('all');
   const [onlyHardFilter, setOnlyHardFilter] = useState(false);
 
   const preprocessWords = useMemo(() => {
     const base = groups[activeGroupIdx]?.words || [];
     return base.filter((w) => {
       if (posFilter !== 'all' && w.posBucket !== posFilter) return false;
+      if (attitudeFilter !== 'all' && w.attitude !== attitudeFilter) return false;
       if (onlyHardFilter && !starredSet.has(w.id) && !(progress.misses[w.id] > 0)) return false;
       return true;
     });
-  }, [groups, activeGroupIdx, posFilter, onlyHardFilter, starredSet, progress.misses]);
+  }, [groups, activeGroupIdx, posFilter, attitudeFilter, onlyHardFilter, starredSet, progress.misses]);
 
   /* ==================== STAGE 2: ROUND 1 SPRINT STATE ==================== */
   const [r1Idx, setR1Idx] = useState(0);
@@ -736,7 +741,7 @@ export function ExamVocabSprintTool() {
             rows={6}
             value={customRaw}
             onChange={(e) => setCustomRaw(e.target.value)}
-            placeholder="Word | 核心释义 | 词性(可选)"
+            placeholder="Word | 英文释义 | 词性(可选) | 中文释义(可选)"
             className="w-full rounded-md border border-[var(--border-color)] bg-[var(--bg-subtle)] p-3 text-xs font-mono text-[var(--text-primary)] outline-none focus:border-[var(--accent)]"
           />
           <div className="flex items-center justify-between">
@@ -776,14 +781,38 @@ export function ExamVocabSprintTool() {
               <strong className="font-mono">{hooksCount}</strong>
             </span>
           </div>
-          <button
-            type="button"
-            onClick={resetCurrentDeckProgress}
-            className="inline-flex items-center gap-1 text-[11px] text-[var(--text-secondary)] hover:text-[var(--rose)] cursor-pointer"
-          >
-            <RotateCcw className="w-3 h-3" />
-            <span>{locale === 'zh' ? '重置本词表进度' : 'Reset progress'}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Global Chinese Meaning Toggle (Default OFF) */}
+            <label className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-[var(--border-color)] bg-[var(--bg-subtle)] cursor-pointer select-none text-xs">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={showZh}
+                onClick={() => setShowZh((v) => !v)}
+                className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                  showZh ? 'bg-[var(--accent)]' : 'bg-[#6f908a]/40 dark:bg-[#3c635f]/60'
+                }`}
+              >
+                <span
+                  className={`inline-block h-3 w-3 transform rounded-full bg-white shadow transition-transform ${
+                    showZh ? 'translate-x-3.5' : 'translate-x-0.5'
+                  }`}
+                />
+              </button>
+              <span className={showZh ? 'text-[var(--accent)] font-semibold' : 'text-[var(--text-secondary)]'}>
+                {locale === 'zh' ? '中文释义' : 'Chinese Meaning'}
+              </span>
+            </label>
+
+            <button
+              type="button"
+              onClick={resetCurrentDeckProgress}
+              className="inline-flex items-center gap-1 text-[11px] text-[var(--text-secondary)] hover:text-[var(--rose)] cursor-pointer"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>{locale === 'zh' ? '重置本词表进度' : 'Reset progress'}</span>
+            </button>
+          </div>
         </div>
         <div className="h-2 w-full rounded-full bg-[var(--bg-subtle)] overflow-hidden">
           <div
@@ -925,41 +954,41 @@ export function ExamVocabSprintTool() {
             </div>
           </div>
 
-          {/* POS Filter & Hard-Only Filter */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border-color)]">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setPosFilter('all')}
-                className={`px-2.5 py-1 rounded-full text-xs cursor-pointer ${
-                  posFilter === 'all'
-                    ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
-                }`}
-              >
-                {locale === 'zh' ? '全部词性' : 'All POS'}
-              </button>
-              {(Object.keys(POS_META) as PosBucket[]).map((pk) => (
+          {/* POS Filter, 4-Symbol Attitude Filter & Hard-Only Filter */}
+          <div className="space-y-2 pb-2.5 border-b border-[var(--border-color)]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
-                  key={pk}
                   type="button"
-                  onClick={() => setPosFilter(pk)}
-                  className={`px-2.5 py-1 rounded-full text-xs border transition-colors cursor-pointer ${
-                    posFilter === pk
-                      ? POS_META[pk].badgeClass + ' font-semibold'
-                      : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
+                  onClick={() => setPosFilter('all')}
+                  className={`px-2.5 py-1 rounded-full text-xs cursor-pointer ${
+                    posFilter === 'all'
+                      ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
                   }`}
                 >
-                  {POS_META[pk].short} {locale === 'zh' ? POS_META[pk].zh : POS_META[pk].en}
+                  {locale === 'zh' ? '全部词性' : 'All POS'}
                 </button>
-              ))}
-            </div>
+                {(Object.keys(POS_META) as PosBucket[]).map((pk) => (
+                  <button
+                    key={pk}
+                    type="button"
+                    onClick={() => setPosFilter(pk)}
+                    className={`px-2.5 py-1 rounded-full text-xs border transition-colors cursor-pointer ${
+                      posFilter === pk
+                        ? POS_META[pk].badgeClass + ' font-semibold'
+                        : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
+                    }`}
+                  >
+                    {POS_META[pk].short} {locale === 'zh' ? POS_META[pk].zh : POS_META[pk].en}
+                  </button>
+                ))}
+              </div>
 
-            <div className="flex items-center gap-3 text-xs">
               <button
                 type="button"
                 onClick={() => setOnlyHardFilter((v) => !v)}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border cursor-pointer ${
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs cursor-pointer ${
                   onlyHardFilter
                     ? 'border-amber-400/50 bg-amber-400/15 text-amber-500 dark:text-amber-300 font-medium'
                     : 'border-[var(--border-color)] text-[var(--text-secondary)]'
@@ -968,8 +997,39 @@ export function ExamVocabSprintTool() {
                 <Star className="w-3 h-3" />
                 <span>{locale === 'zh' ? '只看星号/错词' : 'Starred / Missed'}</span>
               </button>
+            </div>
+
+            {/* 4-Symbol Attitude Filter Bar: 👍 👎 😐 🤝 */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setAttitudeFilter('all')}
+                  className={`px-2.5 py-1 rounded-full text-xs cursor-pointer ${
+                    attitudeFilter === 'all'
+                      ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
+                  }`}
+                >
+                  {locale === 'zh' ? '全部态度符号' : 'All Signals'}
+                </button>
+                {(['pos', 'neg', 'neu', 'agr'] as AttitudeTag[]).map((ak) => (
+                  <button
+                    key={ak}
+                    type="button"
+                    onClick={() => setAttitudeFilter(ak)}
+                    className={`px-2.5 py-1 rounded-full text-xs border transition-colors cursor-pointer ${
+                      attitudeFilter === ak
+                        ? ATTITUDE_META[ak].cls + ' font-semibold'
+                        : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
+                    }`}
+                  >
+                    {ATTITUDE_META[ak].emoji} {ATTITUDE_META[ak].zh}
+                  </button>
+                ))}
+              </div>
               <span className="hidden sm:inline text-[11px] text-[var(--text-secondary)]">
-                {locale === 'zh' ? '提示：点击释义中的任意词可自定义高亮锚点' : 'Tip: Click any word in a meaning to toggle highlight'}
+                {locale === 'zh' ? '点击释义中的词可自定义高亮锚点' : 'Click any word in a meaning to toggle highlight'}
               </span>
             </div>
           </div>
@@ -981,7 +1041,7 @@ export function ExamVocabSprintTool() {
               const isStar = starredSet.has(w.id);
               const isMasked = maskWords && !peekedIds[w.id];
               const pos = POS_META[w.posBucket];
-              const sent = SENTIMENT_META[w.sentiment];
+              const att = ATTITUDE_META[w.attitude];
 
               return (
                 <div
@@ -990,25 +1050,25 @@ export function ExamVocabSprintTool() {
                     isMastered ? 'opacity-50' : ''
                   }`}
                 >
-                  {/* POS + Index */}
-                  <div className="md:col-span-2 flex items-center gap-2">
+                  {/* POS + Attitude Symbol + Index */}
+                  <div className="md:col-span-2 flex items-center gap-1.5">
                     <span className="text-[11px] font-mono text-[var(--text-secondary)] w-5">
                       {idx + 1}.
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded border text-[11px] font-mono font-semibold ${pos.badgeClass}`}
+                      className={`px-1.5 py-0.5 rounded border text-[11px] font-mono font-semibold ${pos.badgeClass}`}
                     >
                       {pos.short}
                     </span>
                     <span
-                      className={`px-1.5 py-0.5 rounded border text-[10px] font-mono ${sent.cls}`}
-                      title={sent.zh}
+                      className={`px-1.5 py-0.5 rounded border text-xs leading-none ${att.cls}`}
+                      title={`${att.emoji} ${att.zh}`}
                     >
-                      {sent.symbol}
+                      {att.emoji}
                     </span>
                   </div>
 
-                  {/* Core Definition with Interactive Anchor Keywords */}
+                  {/* Core Definition with Interactive Anchor Keywords + Optional ZH Meaning */}
                   <div className="md:col-span-5 space-y-1">
                     <div className="text-sm leading-snug text-[var(--text-primary)]">
                       <HighlightedMeaning
@@ -1018,6 +1078,11 @@ export function ExamVocabSprintTool() {
                         onToggleToken={(tok) => toggleAnchor(w, tok)}
                       />
                     </div>
+                    {showZh && w.zhMeaning && (
+                      <div className="text-xs text-[var(--text-secondary)]">
+                        中：{w.zhMeaning}
+                      </div>
+                    )}
                     {w.pairHint && (
                       <div className="text-[11px] text-[var(--accent)] font-medium">
                         🔗 {w.pairHint}
@@ -1177,11 +1242,11 @@ export function ExamVocabSprintTool() {
                     {POS_META[r1Current.posBucket].short} {POS_META[r1Current.posBucket].zh}
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded border font-medium ${
-                      SENTIMENT_META[r1Current.sentiment].cls
+                    className={`px-2.5 py-0.5 rounded border font-medium ${
+                      ATTITUDE_META[r1Current.attitude].cls
                     }`}
                   >
-                    {SENTIMENT_META[r1Current.sentiment].symbol} {SENTIMENT_META[r1Current.sentiment].zh}
+                    {ATTITUDE_META[r1Current.attitude].emoji} {ATTITUDE_META[r1Current.attitude].zh}
                   </span>
                 </div>
                 <span className="font-mono text-[var(--text-secondary)]">
@@ -1200,6 +1265,11 @@ export function ExamVocabSprintTool() {
                     anchors={getAnchors(r1Current)}
                   />
                 </div>
+                {showZh && r1Current.zhMeaning && (
+                  <div className="inline-block px-3.5 py-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-color)] text-sm text-[var(--text-secondary)]">
+                    中文释义：{r1Current.zhMeaning}
+                  </div>
+                )}
 
                 <div className="flex items-center justify-center gap-3 text-[var(--text-secondary)]/50">
                   <div className="h-[1px] w-16 bg-[var(--border-color)]" />
@@ -1452,8 +1522,8 @@ export function ExamVocabSprintTool() {
                   >
                     {POS_META[cCurrent.posBucket].short} {POS_META[cCurrent.posBucket].zh}
                   </span>
-                  <span className={`px-2 py-0.5 rounded border ${SENTIMENT_META[cCurrent.sentiment].cls}`}>
-                    {SENTIMENT_META[cCurrent.sentiment].symbol} {SENTIMENT_META[cCurrent.sentiment].zh}
+                  <span className={`px-2.5 py-0.5 rounded border font-medium ${ATTITUDE_META[cCurrent.attitude].cls}`}>
+                    {ATTITUDE_META[cCurrent.attitude].emoji} {ATTITUDE_META[cCurrent.attitude].zh}
                   </span>
                   {(progress.misses[cCurrent.id] || 0) > 0 && (
                     <span className="px-2 py-0.5 rounded bg-[#d68088]/15 text-[#d68088] font-mono">
@@ -1474,6 +1544,11 @@ export function ExamVocabSprintTool() {
                 <div className="text-xl sm:text-2xl font-medium leading-relaxed max-w-2xl mx-auto">
                   <HighlightedMeaning meaning={cCurrent.meaning} anchors={getAnchors(cCurrent)} />
                 </div>
+                {showZh && cCurrent.zhMeaning && (
+                  <div className="inline-block px-3.5 py-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-color)] text-sm text-[var(--text-secondary)]">
+                    中文：{cCurrent.zhMeaning}
+                  </div>
+                )}
 
                 {cShowHookHint && (progress.hooks[cCurrent.id] || cCurrent.pairHint) && !cRevealed && (
                   <div className="inline-block px-3.5 py-1.5 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-color)] text-xs text-[var(--text-secondary)]">
@@ -1639,7 +1714,7 @@ export function ExamVocabSprintTool() {
                           : 'border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[var(--accent)]'
                       }`}
                     >
-                      ② 标出释义锚点
+                      ② 释义锚点 + 符号排雷
                     </button>
                     <button
                       type="button"
@@ -1668,12 +1743,12 @@ export function ExamVocabSprintTool() {
                       )}
                       {helperStep2Anchor && (
                         <span
-                          className={`px-2.5 py-0.5 rounded border text-xs font-medium ${
-                            SENTIMENT_META[mcqCurrent.sentiment].cls
+                          className={`px-2.5 py-0.5 rounded border text-xs font-semibold ${
+                            ATTITUDE_META[mcqCurrent.attitude].cls
                           }`}
                         >
-                          情感倾向：{SENTIMENT_META[mcqCurrent.sentiment].symbol}{' '}
-                          {SENTIMENT_META[mcqCurrent.sentiment].zh}
+                          态度排雷：{ATTITUDE_META[mcqCurrent.attitude].emoji}{' '}
+                          {ATTITUDE_META[mcqCurrent.attitude].zh}
                         </span>
                       )}
                     </div>
@@ -1685,6 +1760,11 @@ export function ExamVocabSprintTool() {
                         mcqCurrent.meaning
                       )}
                     </div>
+                    {showZh && mcqCurrent.zhMeaning && (
+                      <div className="inline-block px-3 py-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-color)] text-xs sm:text-sm text-[var(--text-secondary)]">
+                        中文：{mcqCurrent.zhMeaning}
+                      </div>
+                    )}
                   </div>
 
                   {/* 4 Options */}
@@ -1693,6 +1773,7 @@ export function ExamVocabSprintTool() {
                       const isCorrect = opt.id === mcqCurrent.id;
                       const isPicked = mcqPicked === opt.id;
                       const posMismatch = helperStep1Pos && opt.posBucket !== mcqCurrent.posBucket;
+                      const attMismatch = helperStep2Anchor && opt.attitude !== mcqCurrent.attitude;
                       const eliminated = helperStep3Elim.includes(opt.id);
 
                       let style =
@@ -1701,7 +1782,7 @@ export function ExamVocabSprintTool() {
                         if (isCorrect) style = 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]';
                         else if (isPicked) style = 'border-[#d68088] bg-[#d68088]/15 text-[#d68088]';
                         else style = 'border-[var(--border-color)] bg-[var(--bg-subtle)] opacity-45';
-                      } else if (eliminated || posMismatch) {
+                      } else if (eliminated || posMismatch || attMismatch) {
                         style = 'border-[var(--border-color)] bg-[var(--bg-subtle)] opacity-35 line-through';
                       }
 
@@ -1719,15 +1800,27 @@ export function ExamVocabSprintTool() {
                             </span>
                             <span className="font-bold text-base truncate">{opt.term}</span>
                           </div>
-                          {(helperStep1Pos || mcqPicked) && (
-                            <span
-                              className={`px-2 py-0.5 rounded border text-[10px] font-mono shrink-0 ${
-                                POS_META[opt.posBucket].badgeClass
-                              }`}
-                            >
-                              {POS_META[opt.posBucket].short}
-                            </span>
-                          )}
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {(helperStep2Anchor || mcqPicked) && (
+                              <span
+                                className={`px-1.5 py-0.5 rounded border text-xs leading-none ${
+                                  ATTITUDE_META[opt.attitude].cls
+                                }`}
+                                title={ATTITUDE_META[opt.attitude].zh}
+                              >
+                                {ATTITUDE_META[opt.attitude].emoji}
+                              </span>
+                            )}
+                            {(helperStep1Pos || mcqPicked) && (
+                              <span
+                                className={`px-2 py-0.5 rounded border text-[10px] font-mono ${
+                                  POS_META[opt.posBucket].badgeClass
+                                }`}
+                              >
+                                {POS_META[opt.posBucket].short}
+                              </span>
+                            )}
+                          </div>
                         </button>
                       );
                     })}
@@ -1799,7 +1892,7 @@ export function ExamVocabSprintTool() {
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 text-xs">
+                        <div className="flex items-center gap-1.5 text-xs">
                           <span className="font-mono font-bold text-[var(--text-secondary)]">#{idx + 1}</span>
                           <span
                             className={`px-1.5 py-0.5 rounded border font-mono text-[10px] ${
@@ -1807,6 +1900,14 @@ export function ExamVocabSprintTool() {
                             }`}
                           >
                             {POS_META[item.posBucket].short}
+                          </span>
+                          <span
+                            className={`px-1.5 py-0.5 rounded border text-xs leading-none ${
+                              ATTITUDE_META[item.attitude].cls
+                            }`}
+                            title={ATTITUDE_META[item.attitude].zh}
+                          >
+                            {ATTITUDE_META[item.attitude].emoji}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
@@ -1841,6 +1942,11 @@ export function ExamVocabSprintTool() {
                       <div className="mt-2 text-sm text-[var(--text-primary)]">
                         <HighlightedMeaning meaning={item.meaning} anchors={getAnchors(item)} />
                       </div>
+                      {showZh && item.zhMeaning && (
+                        <div className="mt-1 text-xs text-[var(--text-secondary)]">
+                          中：{item.zhMeaning}
+                        </div>
+                      )}
 
                       {isWrong && (
                         <div className="mt-1.5 text-xs font-semibold text-[#d68088]">
@@ -1929,13 +2035,23 @@ export function ExamVocabSprintTool() {
                           }`}
                         >
                           <span className="text-sm font-bold">{word.term}</span>
-                          <span
-                            className={`px-1.5 py-0.5 rounded border text-[10px] font-mono ${
-                              POS_META[word.posBucket].badgeClass
-                            }`}
-                          >
-                            {POS_META[word.posBucket].short}
-                          </span>
+                          <div className="flex items-center gap-1">
+                            <span
+                              className={`px-1 py-0.5 rounded border text-[11px] leading-none ${
+                                ATTITUDE_META[word.attitude].cls
+                              }`}
+                              title={ATTITUDE_META[word.attitude].zh}
+                            >
+                              {ATTITUDE_META[word.attitude].emoji}
+                            </span>
+                            <span
+                              className={`px-1.5 py-0.5 rounded border text-[10px] font-mono ${
+                                POS_META[word.posBucket].badgeClass
+                              }`}
+                            >
+                              {POS_META[word.posBucket].short}
+                            </span>
+                          </div>
                         </button>
                       );
                     })}
