@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Database,
   Download,
   Layers,
   List,
@@ -14,6 +15,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { fetchAllGenZVocabRows, isSupabaseConfigured } from '../lib/supabase';
 
 export interface AnkiExample {
   sentence: string;
@@ -246,6 +248,7 @@ export function AnkiVocabTool() {
   const { locale, notify } = useApp();
 
   const [allCards, setAllCards] = useState<AnkiCardItem[]>([]);
+  const [dataSource, setDataSource] = useState<'supabase' | 'local' | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -278,19 +281,59 @@ export function AnkiVocabTool() {
   }, [sm2Map]);
 
   useEffect(() => {
-    fetch('/apps/anki-genz-deck.json')
-      .then((res) => {
+    let active = true;
+
+    async function loadDeck() {
+      if (isSupabaseConfigured) {
+        try {
+          const rows = await fetchAllGenZVocabRows();
+          if (active && rows.length > 0) {
+            const mapped: AnkiCardItem[] = rows.map((r) => ({
+              id: r.card_key,
+              word: r.word,
+              tts: r.tts,
+              ipa: r.ipa,
+              pos: r.pos,
+              zh: r.zh_meaning,
+              en: r.en_meaning,
+              examples: Array.isArray(r.examples) ? r.examples : [],
+              kind: r.kind,
+              sources: Array.isArray(r.sources) ? r.sources : [],
+              freq: r.freq,
+              vol: r.vol ?? undefined,
+              num: r.num ?? undefined,
+            }));
+            setAllCards(mapped);
+            setDataSource('supabase');
+            setLoading(false);
+            return;
+          }
+        } catch (dbErr) {
+          console.warn('Supabase gen_z_vocab fetch failed, falling back to local JSON:', dbErr);
+        }
+      }
+
+      try {
+        const res = await fetch('/apps/anki-genz-deck.json');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then((data: AnkiCardItem[]) => {
-        setAllCards(data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        setError(err instanceof Error ? err.message : String(err));
-        setLoading(false);
-      });
+        const data: AnkiCardItem[] = await res.json();
+        if (active) {
+          setAllCards(data);
+          setDataSource('local');
+          setLoading(false);
+        }
+      } catch (err) {
+        if (active) {
+          setError(err instanceof Error ? err.message : String(err));
+          setLoading(false);
+        }
+      }
+    }
+
+    loadDeck();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const scopedCards = useMemo(() => {
@@ -538,9 +581,17 @@ export function AnkiVocabTool() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--accent-soft)] text-[var(--accent)] mb-2">
-            <Layers className="w-3.5 h-3.5" />
-            <span>Anki SM-2 间隔重复 · 200 Gen-Z 词表全量单词拆解</span>
+          <div className="flex flex-wrap items-center gap-2 mb-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--accent-soft)] text-[var(--accent)]">
+              <Layers className="w-3.5 h-3.5" />
+              <span>Anki SM-2 间隔重复 · 200 Gen-Z 词表全量单词拆解</span>
+            </div>
+            {dataSource === 'supabase' && (
+              <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-[var(--bg-surface)] border border-[var(--accent)]/40 text-[var(--accent)]">
+                <Database className="w-3 h-3" />
+                <span>Supabase · english_tools.gen_z_vocab</span>
+              </div>
+            )}
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
             {locale === 'zh' ? 'Gen-Z 全词拆解 Anki 记忆卡' : 'Gen-Z Decomposed Anki Deck'}
