@@ -119,6 +119,7 @@ import {
 import { JsonCsvConverterTool, XmlFormatterTool } from './data';
 import { GenZVocabTool } from './english';
 import { ExamVocabSprintTool } from './examVocabSprint';
+import { AnkiVocabTool } from './ankiVocab';
 
 export const TOOLS: ToolDefinition[] = [
   /* ==================== CRYPTO ==================== */
@@ -886,6 +887,21 @@ export const TOOLS: ToolDefinition[] = [
     keywords: ['english', '英语', 'exam', 'sprint', 'vocab', 'cram', '释义', '选词填空', '考前', '背单词'],
     icon: Zap,
     component: ExamVocabSprintTool,
+    isNew: true,
+  },
+  {
+    id: 'anki-vocab',
+    slug: 'anki-vocab',
+    path: '/anki-vocab',
+    category: 'english',
+    name: { en: 'Anki Vocab Deck', zh: 'Anki 拆解词汇卡' },
+    description: {
+      en: 'Anki SM-2 flashcards covering all 1,463 words decomposed from the 200 Gen-Z terms, definitions & examples — IPA, POS, audio, ZH/EN meanings & examples.',
+      zh: '将 200 条 Gen-Z 词汇、释义与例句拆解为 1,463 张 Anki SM-2 记忆卡：正面词汇/音标/词性/读音，背面追加中英解释与原句例句。',
+    },
+    keywords: ['anki', 'flashcards', 'srs', 'english', '英语', 'vocab', 'gen-z', '音标', '拆解', '记忆卡'],
+    icon: Layers,
+    component: AnkiVocabTool,
     isNew: true,
   },
 ];

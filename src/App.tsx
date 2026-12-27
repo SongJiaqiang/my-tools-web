@@ -6,6 +6,7 @@ import { HomePage } from './pages/HomePage';
 import { ToolPage } from './pages/ToolPage';
 import { GenZVocabTool } from './tools/english';
 import { ExamVocabSprintTool } from './tools/examVocabSprint';
+import { AnkiVocabTool } from './tools/ankiVocab';
 
 export function App() {
   return (
@@ -18,6 +19,8 @@ export function App() {
             <Route path="/tool/gen-z-vocab" element={<Navigate to="/gen-z-vocab" replace />} />
             <Route path="/exam-vocab-sprint" element={<ExamVocabSprintTool />} />
             <Route path="/tool/exam-vocab-sprint" element={<Navigate to="/exam-vocab-sprint" replace />} />
+            <Route path="/anki-vocab" element={<AnkiVocabTool />} />
+            <Route path="/tool/anki-vocab" element={<Navigate to="/anki-vocab" replace />} />
             <Route path="/tool/:slug" element={<ToolPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
